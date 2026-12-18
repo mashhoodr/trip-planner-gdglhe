@@ -14,12 +14,14 @@ A one-page winter trip budget planner. Plain HTML, CSS and ES modules: no build 
 - `src/trip.js`: pure logic (days, totals, currency, stops, expenses). Put new logic here so it can be tested.
 - `src/rates.js`: exchange-rate client and a mocked rate service
 - `src/user.js`: anonymous per-browser user id; `?user=u-1234` in the URL overrides it
+- `src/telemetry.js`: minimal anonymous client telemetry (`page_view`, `js_error`, `rate_fetch`, `action`)
 - `src/app.js`: rendering and event handlers
-- `tests/`: `node:test` unit tests
+- `tests/`: `node:test` unit tests, `screenshot.js`, `smoke-live.js`, and local `telemetry-server.js`
 
 ## Commands
 - Test: `npm test`
 - Run locally: `python3 -m http.server 4173`, then open http://127.0.0.1:4173/?user=u-1001
+- Live telemetry collector (optional, for `factory-monitor` Stage 3): `node tests/telemetry-server.js` (port `4174`)
 
 ## Style
 Google Sans, white background, one yellow accent `#ffc30e`, charcoal text `#202124`,

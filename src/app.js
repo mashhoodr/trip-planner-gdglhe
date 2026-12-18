@@ -3,6 +3,7 @@ import {
 } from './trip.js';
 import { getRate } from './rates.js';
 import { getUserId } from './user.js';
+import { track } from './telemetry.js';
 
 const STORE = 'tp.trip.v2';
 const SAMPLE = {
@@ -104,13 +105,13 @@ function render() {
 
 function bind() {
   $('#trip-name').onchange = (e) => { trip.name = e.target.value; save(); };
-  $('#start').onchange = (e) => { trip.start = e.target.value; save(); render(); };
-  $('#end').onchange = (e) => { trip.end = e.target.value; save(); render(); };
+  $('#start').onchange = (e) => { trip.start = e.target.value; save(); track('action', { userId, name: 'change_dates' }); render(); };
+  $('#end').onchange = (e) => { trip.end = e.target.value; save(); track('action', { userId, name: 'change_dates' }); render(); };
   document.querySelectorAll('[data-stop]').forEach((b) => {
-    b.onclick = () => { trip.stops = removeStop(trip.stops, Number(b.dataset.stop)); save(); render(); };
+    b.onclick = () => { trip.stops = removeStop(trip.stops, Number(b.dataset.stop)); save(); track('action', { userId, name: 'remove_stop' }); render(); };
   });
   document.querySelectorAll('[data-expense]').forEach((b) => {
-    b.onclick = () => { trip.expenses = removeExpense(trip.expenses, Number(b.dataset.expense)); save(); render(); };
+    b.onclick = () => { trip.expenses = removeExpense(trip.expenses, Number(b.dataset.expense)); save(); track('action', { userId, name: 'remove_expense' }); render(); };
   });
   document.querySelectorAll('[data-fill-stop]').forEach((b) => {
     b.onclick = () => { const f = $('#add-stop'); f.elements.name.value = b.dataset.fillStop; f.elements.date.focus(); };
@@ -122,17 +123,19 @@ function bind() {
     e.preventDefault();
     const f = new FormData(e.target);
     trip.stops = addStop(trip.stops, { name: f.get('name'), date: f.get('date') });
-    save(); render();
+    save(); track('action', { userId, name: 'add_stop' }); render();
   };
   $('#add-expense').onsubmit = (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
     trip.expenses = addExpense(trip.expenses, { label: f.get('label'), amount: f.get('amount') });
-    save(); render();
+    save(); track('action', { userId, name: 'add_expense' }); render();
   };
 }
 
-function showError() {
+function showError(evt) {
+  const message = evt?.message || evt?.reason?.message || String(evt?.reason || 'Unknown error');
+  track('js_error', { userId, message });
   $('#app').innerHTML = `
     <section class="card error">
       <h2>Something went wrong</h2>
@@ -146,8 +149,11 @@ window.addEventListener('unhandledrejection', showError);
 $('#user').textContent = userId;
 $('#reset').onclick = (e) => {
   e.preventDefault();
-  trip = structuredClone(SAMPLE); save(); render();
+  trip = structuredClone(SAMPLE); save(); track('action', { userId, name: 'reset' }); render();
 };
 
+track('page_view', { userId, width: globalThis.innerWidth || 0 });
+const rateStartedAt = Date.now();
 rate = await getRate(userId);
+track('rate_fetch', { userId, ms: Date.now() - rateStartedAt, ok: rate !== null });
 render();

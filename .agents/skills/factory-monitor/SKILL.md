@@ -174,11 +174,12 @@ Check for post-deploy regressions, weird runtime behavior, and user feedback:
    Look for:
    - **Post-deploy regression signals:** 2+ new issues (or duplicates) mentioning the same `?user=` error ref (`u-xxxx`) or the same card/feature that was just changed in a PR merged within the last 60 minutes.
    - **Action:** Comment on the recently merged issue `<N>` with a `📊 Post-deploy feedback:` note linking the new reports and error refs, and alert the maintainer (Remote Control).
-2. **Optional live telemetry endpoint:**
-   If `$TP_TELEMETRY_QUERY_URL` is set in the environment, fetch recent metrics (`curl -sf "$TP_TELEMETRY_QUERY_URL"`). Flag if:
-   - A new `js_error` signature appears or error rate exceeds 2% of sessions.
-   - `rate_fetch` latency or `null` rate spikes above baseline.
-   - `page_view`s occur with zero UI `action` events after a deploy.
+2. **Live telemetry collector (local or remote):**
+   Query `${TP_TELEMETRY_QUERY_URL:-http://127.0.0.1:4174/summary?minutes=15}` with
+   `curl -sf --max-time 3` (silently skip if the local collector isn't running). Flag if:
+   - `errorRate > 0.02` (or a new `errors[].message` appears after a recent deploy) — include `sampleUsers` (e.g. `?user=u-1003`) in the report.
+   - `rateFetch.p95Ms > 5000` or `rateFetch.nullCount` spikes above baseline.
+   - `pageViews >= 10` with `actions.total == 0` right after a deploy (dead-UI signal).
    Post any confirmed anomaly as a `📊 Usage anomaly:` comment on the most recently deployed related issue (or note it in the Remote Control alert).
 3. **Abuse / moderation pressure check:**
    If `.agent/moderation.log` exists, count lines from the last 15 minutes. If `>= 5` deletions occurred in 15 minutes, alert the maintainer (Remote Control) recommending the `existing_users` or `collaborators_only` interaction limit from `docs/FACTORY.md`.
