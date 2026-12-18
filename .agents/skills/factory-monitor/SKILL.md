@@ -65,8 +65,8 @@ Evaluate `mergeStateStatus` and `statusCheckRollup`:
 | Condition | Action |
 |---|---|
 | `mergeStateStatus == "CLEAN"` | If the sticky PR comment previously showed a blocker, update it to `✅ Ready to merge (all checks passing, no conflicts).` Otherwise no-op. |
-| `mergeable == "CONFLICTING"` (`DIRTY`) or `mergeStateStatus == "BEHIND"` | If `retries >= 2`: escalate (see 1c). Otherwise update sticky PR comment (`🔄 Merging main into branch… <!-- retries: <R+1>/2 -->`) and dispatch a `pr-fixer` subagent (1d) with mode `sync`. |
-| `test` check has conclusion `FAILURE` | If `retries >= 2`: escalate (see 1c). Otherwise fetch the failed log (`gh run view <RUN_ID> --repo "$REPO" --log-failed`), update sticky PR comment (`🔧 Fixing failing test check… <!-- retries: <R+1>/2 -->`), and dispatch a `pr-fixer` subagent (1d) with mode `fix-test`. |
+| `mergeable == "CONFLICTING"` (`DIRTY`) or `mergeStateStatus == "BEHIND"` | If `retries >= 2`: escalate (see 1c). Otherwise, if the PR has `risk:low`, downgrade it to `risk:medium` (conflicts require human review). Update sticky PR comment (`🔄 Merging main into branch… <!-- retries: <R+1>/2 -->`) and dispatch a `pr-fixer` subagent (1d) with mode `sync`. |
+| `test` check has conclusion `FAILURE` | If `retries >= 2`: escalate (see 1c). Otherwise, if the PR has `risk:low`, downgrade it to `risk:medium` (a failed test check disqualifies auto-merge). Fetch the failed log (`gh run view <RUN_ID> --repo "$REPO" --log-failed`), update sticky PR comment (`🔧 Fixing failing test check… <!-- retries: <R+1>/2 -->`), and dispatch a `pr-fixer` subagent (1d) with mode `fix-test`. |
 | `mergeStateStatus == "BLOCKED"` and `factory-guard` status is missing or `guard.yml` has `startup_failure` | **Do not retry** (`.github/` is protected). Check `gh run list --repo "$REPO" --workflow guard.yml --limit 5 --json databaseId,conclusion,headBranch,url`. Update sticky PR comment with the exact workflow failure link, and alert the maintainer immediately (Remote Control). |
 | Checks still `IN_PROGRESS` / `QUEUED` | Leave for the next tick. |
 

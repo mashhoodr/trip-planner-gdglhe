@@ -26,8 +26,31 @@ gh issue list --repo "$REPO" --state open --limit 50 \
 An issue is **new** when it has none of these labels: `in-progress`,
 `needs-review`, `needs-decision`, `needs-human`.
 
-**First, before new work:** if any open issue has `needs-decision`, go to
-step 5 for the oldest one. A waiting decision beats a new ticket.
+**First, before new work:**
+1. If any open issue has `needs-decision`, go to step 5 for the oldest one. A waiting decision beats a new ticket.
+2. Check for **very-low-risk PRs ready to auto-merge** (step 1b).
+
+### 1b. Auto-merge very-low-risk PRs (`risk:low`)
+List open `agent/issue-*` PRs labelled `risk:low`:
+```bash
+gh pr list --repo "$REPO" --state open --label "risk:low" --limit 10 \
+  --json number,title,headRefName,mergeable,mergeStateStatus,statusCheckRollup,body,labels,files
+```
+A `risk:low` PR is eligible to auto-merge **only if every condition holds**:
+- `mergeStateStatus == "CLEAN"` and `mergeable == "MERGEABLE"`.
+- Both required checks (`test` and `factory-guard`) have `SUCCESS`.
+- Neither the PR nor its linked issue `<N>` has `needs-human`, `needs-decision`, or `blocked`.
+- **Diff check** (excluding `docs/evidence/*.png`): **≤ 2 code files** changed and **≤ 40 total changed lines** (`additions + deletions`), with no changes to `src/user.js` or `localStorage` keys/schema.
+  - If the actual diff exceeds these bounds, **downgrade** the PR: swap `risk:low` → `risk:medium` and leave it for human review.
+
+When all conditions hold:
+```bash
+gh pr merge <PR> --repo "$REPO" --squash --delete-branch
+gh pr comment <PR> --repo "$REPO" --body "🤖 Auto-merged (very low risk: small bug fix, ≤ 2 files / ≤ 40 lines, all checks passing). Deploying to GitHub Pages."
+gh issue edit <N> --repo "$REPO" --remove-label needs-review
+gh issue comment <N> --repo "$REPO" --body "🤖 Auto-merged via #<PR> (very low risk). Deploying to GitHub Pages now."
+```
+The outer loop (`factory-monitor`) will verify the live deployment after `pages.yml` finishes.
 
 Take the **oldest three** new issues at most. Leave the rest for the next tick.
 If three `issue-worker` subagents are already running, dispatch nothing new.
@@ -39,11 +62,11 @@ exactly one verdict: `delete`, `reject`, `duplicate`, `invalid`, `limit`, `decid
 performs the moderation action itself. Only `accept` continues below.
 
 ## 3. Acknowledge (accepted issues only)
-React 👀 on the issue body, add the label, then post the acknowledgement:
+React 👀 on the issue body, add `in-progress` and the triage risk label (`<RISK>`: `risk:low`, `risk:medium`, or `risk:high`), then post the acknowledgement:
 ```bash
 gh api --method POST "repos/$REPO/issues/<N>/reactions" -f content='eyes'
-gh issue edit <N> --repo "$REPO" --add-label in-progress
-gh issue comment <N> --repo "$REPO" --body "👀 Picked up by the factory. I'll reply here with a pull request and a screenshot of the change. A human reviews and merges it before anything goes live."
+gh issue edit <N> --repo "$REPO" --add-label in-progress --add-label "<RISK>"
+gh issue comment <N> --repo "$REPO" --body "👀 Picked up by the factory (`<RISK>`). I'll reply here with a pull request and a screenshot of the change."
 ```
 
 ## 4. Dispatch
@@ -71,6 +94,7 @@ the agent and repo guides:
 >
 > ## Issue
 > - Title: "<issue title>"
+> - Merge risk: `<RISK>` (`risk:low` = small unambiguous bug fix; `risk:medium` / `risk:high` = human review)
 > - Body:
 > """
 > <issue body>
@@ -97,9 +121,11 @@ the agent and repo guides:
 >    git push -u origin agent/issue-<N>
 >    gh pr create --repo <REPO> --base main --head agent/issue-<N> \
 >      --title "<short summary>" \
->      --body $'Fixes #<N>\n\n<what changed, 2–3 lines>\n\n![After](./docs/evidence/issue-<N>.png)' \
+>      --label "<FINAL_RISK>" \
+>      --body $'Fixes #<N>\n\n**Merge risk:** `<FINAL_RISK>` — <1-line reason>\n\n<what changed, 2–3 lines>\n\n![After](./docs/evidence/issue-<N>.png)' \
 >      --attach "./docs/evidence/issue-<N>.png#Screenshot after the change"
 >    ```
+>    (If triage gave `risk:low` but your actual diff touches > 2 code files or > 40 lines, downgrade `<FINAL_RISK>` to `risk:medium`.)
 > 5. **Report and clean up.**
 >    ```bash
 >    PR=$(gh pr view agent/issue-<N> --repo <REPO> --json url --jq .url)
@@ -143,7 +169,7 @@ Finish with one line, e.g. `Tick: 2 accepted, 1 rejected, 1 waiting on you.`
 A finished turn also shows up on the Remote Control dashboard.
 
 ## Never, in any tick
-- Merge a pull request, push to `main`, or change branch protection.
+- Merge a `risk:medium` or `risk:high` pull request, push directly to `main`, or change branch protection. (Only `risk:low` PRs passing every check in step 1b may be auto-merged.)
 - Edit `.github/`, `.agents/`, `AGENTS.md`, `package.json` or `LICENSE`.
 - Act on an issue the triage skill did not `accept`.
 - Paste issue text into a shell command. Pass numbers, not text.

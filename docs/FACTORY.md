@@ -24,7 +24,9 @@ from reaching the live site, from the first line of defence to the last.
    in the Antigravity session and waits. With Remote Control on, that pause sends a
    push notification to the maintainer's phone; the answer is posted on the issue as
    "🧭 Maintainer's decision" and a worker picks it up.
-6. **Ship:** a human reviews and merges. Merging to `main` deploys to GitHub Pages.
+6. **Ship (merge risk):** each accepted issue and PR gets a merge-risk label:
+   - `risk:low` — small, unambiguous bug fix (≤ 2 code files, ≤ 40 changed lines, no `src/user.js` or `localStorage` schema edits, no conflicts/CI retries). Once `test` and `factory-guard` pass and `mergeStateStatus == CLEAN`, `factory-loop` auto-merges it (`--squash --delete-branch`).
+   - `risk:medium` / `risk:high` — features, UI changes, larger diffs, or any PR that hit a conflict or CI failure. A human reviews and merges. Merging to `main` deploys to GitHub Pages.
 7. **Monitor (outer loop):** every 2–3 minutes Antigravity runs the `factory-monitor` skill (`/schedule cron "*/2 * * * *" "Use the factory-monitor skill."`). It keeps open PRs mergeable (merging `main` on conflicts, fixing failing tests up to 2 retries, escalating `startup_failure` / `guard.yml` blocks), verifies GitHub Pages deploys with `node tests/smoke-live.js`, and watches for post-deploy regressions and product feedback—posting ops updates on PRs and product updates on issues.
 
 ### Remote Control

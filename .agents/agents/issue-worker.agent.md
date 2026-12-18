@@ -62,13 +62,17 @@ git add -A && git commit -m "<short summary> (#$N)"
 git push -u origin agent/issue-$N
 gh pr create --repo $REPO --base main --head agent/issue-$N \
   --title "<short summary>" \
+  --label "<FINAL_RISK>" \
   --body "Fixes #$N
+
+**Merge risk:** \`<FINAL_RISK>\` — <1-line reason>
 
 <what changed, in 2–3 lines>
 
 ![After](./docs/evidence/issue-$N.png)" \
   --attach "./docs/evidence/issue-$N.png#Screenshot after the change"
 ```
+(If triage assigned `risk:low` but your diff exceeds 2 code files or 40 changed lines, downgrade `<FINAL_RISK>` to `risk:medium`. Workers still never merge — `factory-loop` handles `risk:low` auto-merge after CI passes.)
 `--attach` uploads the screenshot so it renders in the PR body (gh 2.99+, installed). It is a valid flag; don't check `--help`.
 
 ## 6. Report back on the issue

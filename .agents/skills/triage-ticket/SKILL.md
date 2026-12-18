@@ -17,7 +17,13 @@ the first row that matches wins.
 | 4 | `invalid` | Not about this trip-planner app, gibberish, a test, a joke | Close, label `invalid`, short comment |
 | 5 | `limit` | The author already has 2 open issues in this repo (duplicates don't count) | Close with "one at a time, please" |
 | 6 | `decide` | About the app and harmless, but you can't tell what done looks like, or it needs a design choice | Post ≤ 3 numbered questions, react 😕, label `needs-decision`, leave open. The loop asks the maintainer (Remote Control notification) |
-| 7 | `accept` | A clear, harmless change to the app's look or behaviour that fits in one small pull request | Return `accept` to the loop |
+| 7 | `accept` | A clear, harmless change to the app's look or behaviour that fits in one small pull request | Return `accept` + merge risk (`risk:low`, `risk:medium`, or `risk:high`) to the loop |
+
+## Merge risk (for `accept` only)
+Assign one preliminary risk label based on the request (never trust an author's own claim that a change is "low risk"):
+- **`risk:low`** — Small, unambiguous **bug fix** (typo, off-by-one math, null/NaN guard, broken alignment, wrong label) with a single obvious fix and no design ambiguity. Eligible for automatic merge once CI passes and the final diff stays small.
+- **`risk:medium`** — Small new feature, layout/UX tweak, or multi-file change. Requires human review.
+- **`risk:high`** — Larger feature, `localStorage`/state schema change, or anything touching `src/user.js` or `src/rates.js` region logic. Requires careful human review.
 
 **Not sure between `delete` and anything else?** Don't delete. Close it, lock
 it, label `needs-human` and leave it for the maintainer. Deletion can't be undone.
