@@ -3,7 +3,7 @@
 // e.g. 'https://<your-domain>.ngrok-free.app/event'.
 // When left empty, it sends to the local collector on localhost/127.0.0.1 and no-ops on GitHub Pages.
 
-export const TELEMETRY_URL = '';
+export const TELEMETRY_URL = 'https://exarate-inkiest-lyric.ngrok-free.dev/event';
 
 function resolveEndpoint() {
   if (TELEMETRY_URL) return TELEMETRY_URL;
