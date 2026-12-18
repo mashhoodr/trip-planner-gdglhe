@@ -24,7 +24,6 @@ export function track(event, data = {}) {
       keepalive: true,
       headers: {
         'Content-Type': 'text/plain',
-        'ngrok-skip-browser-warning': '1',
       },
       body: JSON.stringify({ event, ...data }),
     }).catch(() => {});
