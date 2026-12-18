@@ -29,6 +29,7 @@ cards with a 2 px yellow border and 16 px radius, pill buttons. No other colours
 | What | Where | When |
 |---|---|---|
 | One tick of the issue loop | `.agents/skills/factory-loop/SKILL.md` | Running on a schedule, or asked to process issues |
+| One tick of the monitor loop | `.agents/skills/factory-monitor/SKILL.md` | Running on a schedule, or asked to check PRs, deploys, or live anomalies |
 | Moderating a new issue | `.agents/skills/triage-ticket/SKILL.md` | Before any work on an issue |
 | Implementing one issue | `.agents/agents/issue-worker.agent.md` | Started by the loop, one per issue |
 | How the repo is protected | `docs/FACTORY.md` | Questions about safety, guards or the kill switch |

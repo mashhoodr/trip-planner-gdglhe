@@ -25,6 +25,7 @@ from reaching the live site, from the first line of defence to the last.
    push notification to the maintainer's phone; the answer is posted on the issue as
    "🧭 Maintainer's decision" and a worker picks it up.
 6. **Ship:** a human reviews and merges. Merging to `main` deploys to GitHub Pages.
+7. **Monitor (outer loop):** every 2–3 minutes Antigravity runs the `factory-monitor` skill (`/schedule cron "*/2 * * * *" "Use the factory-monitor skill."`). It keeps open PRs mergeable (merging `main` on conflicts, fixing failing tests up to 2 retries, escalating `startup_failure` / `guard.yml` blocks), verifies GitHub Pages deploys with `node tests/smoke-live.js`, and watches for post-deploy regressions and product feedback—posting ops updates on PRs and product updates on issues.
 
 ### Remote Control
 ```bash
