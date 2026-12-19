@@ -1,5 +1,21 @@
 // Pure trip logic: no DOM, no storage. Everything here is unit-testable with `npm test`.
 
+/** ISO yyyy-mm-dd date one day after `iso`, or '' if invalid. */
+export function nextDay(iso) {
+  if (!iso) return '';
+  const d = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return '';
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Ensure `end` is strictly after `start` (at least one day later). */
+export function clampEndDate(start, end) {
+  const minEnd = nextDay(start);
+  if (!minEnd) return end;
+  return !end || end < minEnd ? minEnd : end;
+}
+
 /** Number of days in a trip, from start to end date (ISO yyyy-mm-dd). */
 export function dayCount(start, end) {
   if (!start || !end) return 0;

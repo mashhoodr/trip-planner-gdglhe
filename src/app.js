@@ -1,5 +1,5 @@
 import {
-  dayCount, total, toUSD, sortStops, removeStop, addStop, addExpense, removeExpense, formatPKR, formatUSD,
+  nextDay, clampEndDate, dayCount, total, toUSD, sortStops, removeStop, addStop, addExpense, removeExpense, formatPKR, formatUSD,
 } from './trip.js';
 import { getRate } from './rates.js';
 import { getUserId } from './user.js';
@@ -43,6 +43,7 @@ function save() {
 }
 
 let trip = load();
+trip.end = clampEndDate(trip.start, trip.end);
 let rate = null;
 
 function render() {
@@ -57,7 +58,7 @@ function render() {
       </div>
       <div class="dates">
         <label>From <input type="date" id="start" value="${trip.start}"></label>
-        <label>To <input type="date" id="end" value="${trip.end}"></label>
+        <label>To <input type="date" id="end" value="${trip.end}" min="${nextDay(trip.start)}"></label>
       </div>
       <p class="days"><strong>${dayCount(trip.start, trip.end)}</strong> days</p>
     </section>
@@ -104,14 +105,18 @@ function render() {
 }
 
 function bind() {
-  const updateDays = () => {
+  const endEl = $('#end');
+  const syncDates = () => {
+    trip.end = clampEndDate(trip.start, trip.end);
+    endEl.min = nextDay(trip.start);
+    endEl.value = trip.end;
     save();
     track('action', { userId, name: 'change_dates' });
     $('.days strong').textContent = dayCount(trip.start, trip.end);
   };
   $('#trip-name').oninput = (e) => { trip.name = e.target.value; save(); };
-  $('#start').onchange = (e) => { trip.start = e.target.value; updateDays(); };
-  $('#end').onchange = (e) => { trip.end = e.target.value; updateDays(); };
+  $('#start').onchange = (e) => { trip.start = e.target.value; syncDates(); };
+  endEl.onchange = (e) => { trip.end = e.target.value; syncDates(); };
   document.querySelectorAll('[data-stop]').forEach((b) => {
     b.onclick = () => { trip.stops = removeStop(trip.stops, Number(b.dataset.stop)); save(); track('action', { userId, name: 'remove_stop' }); render(); };
   });
