@@ -58,6 +58,15 @@ export function formatPKR(n) {
   return 'Rs ' + Math.round(n).toLocaleString('en-US');
 }
 
+/** Supported modes of travel. */
+export const TRAVEL_MODES = ['Car', 'Bus', 'Airplane'];
+
+/** Return a valid travel mode, defaulting to 'Bus' if unset or unknown. */
+export function normalizeTravelMode(mode) {
+  const match = TRAVEL_MODES.find((m) => m.toLowerCase() === String(mode || '').toLowerCase());
+  return match || 'Bus';
+}
+
 /** "$44.64" */
 export function formatUSD(n) {
   return '$' + n.toFixed(2);

@@ -1,5 +1,6 @@
 import {
   dayCount, total, toUSD, sortStops, removeStop, addStop, addExpense, removeExpense, formatPKR, formatUSD,
+  TRAVEL_MODES, normalizeTravelMode,
 } from './trip.js';
 import { getRate } from './rates.js';
 import { getUserId } from './user.js';
@@ -10,6 +11,7 @@ const SAMPLE = {
   name: 'Lahore → Hunza',
   start: '2026-12-26',
   end: '2027-01-02',
+  travelMode: 'Bus',
   stops: [
     { name: 'Karimabad, Hunza', date: '2026-12-28' },
     { name: 'Lahore', date: '2026-12-26' },
@@ -48,6 +50,7 @@ let rate = null;
 function render() {
   const sum = total(trip.expenses);
   const shown = sortStops(trip.stops);
+  const travelMode = normalizeTravelMode(trip.travelMode);
   $('#app').innerHTML = `
     <section class="card">
       <label class="name-label" for="trip-name">Trip name</label>
@@ -60,6 +63,13 @@ function render() {
         <label>To <input type="date" id="end" value="${trip.end}"></label>
       </div>
       <p class="days"><strong>${dayCount(trip.start, trip.end)}</strong> days</p>
+      <div class="travel-mode" role="group" aria-label="Mode of travel">
+        <span class="name-label">Mode of travel</span>
+        <div class="mode-options">
+          ${TRAVEL_MODES.map((m) => `
+            <button type="button" class="mode-btn${m === travelMode ? ' active' : ''}" data-mode="${m}" aria-pressed="${m === travelMode}">${m}</button>`).join('')}
+        </div>
+      </div>
     </section>
 
     <section class="card">
@@ -107,6 +117,9 @@ function bind() {
   $('#trip-name').onchange = (e) => { trip.name = e.target.value; save(); };
   $('#start').onchange = (e) => { trip.start = e.target.value; save(); track('action', { userId, name: 'change_dates' }); render(); };
   $('#end').onchange = (e) => { trip.end = e.target.value; save(); track('action', { userId, name: 'change_dates' }); render(); };
+  document.querySelectorAll('[data-mode]').forEach((b) => {
+    b.onclick = () => { trip.travelMode = normalizeTravelMode(b.dataset.mode); save(); track('action', { userId, name: 'change_travel_mode' }); render(); };
+  });
   document.querySelectorAll('[data-stop]').forEach((b) => {
     b.onclick = () => { trip.stops = removeStop(trip.stops, Number(b.dataset.stop)); save(); track('action', { userId, name: 'remove_stop' }); render(); };
   });
