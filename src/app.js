@@ -1,5 +1,5 @@
 import {
-  nextDay, clampEndDate, dayCount, total, toUSD, sortStops, removeStop, addStop, addExpense, removeExpense, formatPKR, formatUSD,
+  todayISO, clampStartDate, nextDay, clampEndDate, dayCount, total, toUSD, sortStops, removeStop, addStop, addExpense, removeExpense, formatPKR, formatUSD,
 } from './trip.js';
 import { getRate } from './rates.js';
 import { getUserId } from './user.js';
@@ -43,10 +43,12 @@ function save() {
 }
 
 let trip = load();
+trip.start = clampStartDate(trip.start, todayISO());
 trip.end = clampEndDate(trip.start, trip.end);
 let rate = null;
 
 function render() {
+  const today = todayISO();
   const sum = total(trip.expenses);
   const shown = sortStops(trip.stops);
   $('#app').innerHTML = `
@@ -57,7 +59,7 @@ function render() {
         <span class="pencil" aria-hidden="true">✎</span>
       </div>
       <div class="dates">
-        <label>From <input type="date" id="start" value="${trip.start}"></label>
+        <label>From <input type="date" id="start" value="${trip.start}" min="${today}"></label>
         <label>To <input type="date" id="end" value="${trip.end}" min="${nextDay(trip.start)}"></label>
       </div>
       <p class="days"><strong>${dayCount(trip.start, trip.end)}</strong> days</p>
@@ -75,7 +77,7 @@ function render() {
       </div>
       <form id="add-stop" class="row">
         <input name="name" placeholder="Add a stop" required>
-        <input name="date" type="date" required>
+        <input name="date" type="date" min="${today}" required>
         <button>Add</button>
       </form>
     </section>
@@ -105,9 +107,14 @@ function render() {
 }
 
 function bind() {
+  const startEl = $('#start');
   const endEl = $('#end');
   const syncDates = () => {
+    const minStart = todayISO();
+    trip.start = clampStartDate(trip.start, minStart);
     trip.end = clampEndDate(trip.start, trip.end);
+    startEl.min = minStart;
+    startEl.value = trip.start;
     endEl.min = nextDay(trip.start);
     endEl.value = trip.end;
     save();
@@ -115,7 +122,7 @@ function bind() {
     $('.days strong').textContent = dayCount(trip.start, trip.end);
   };
   $('#trip-name').oninput = (e) => { trip.name = e.target.value; save(); };
-  $('#start').onchange = (e) => { trip.start = e.target.value; syncDates(); };
+  startEl.onchange = (e) => { trip.start = e.target.value; syncDates(); };
   endEl.onchange = (e) => { trip.end = e.target.value; syncDates(); };
   document.querySelectorAll('[data-stop]').forEach((b) => {
     b.onclick = () => { trip.stops = removeStop(trip.stops, Number(b.dataset.stop)); save(); track('action', { userId, name: 'remove_stop' }); render(); };
@@ -159,7 +166,10 @@ window.addEventListener('unhandledrejection', showError);
 $('#user').textContent = userId;
 $('#reset').onclick = (e) => {
   e.preventDefault();
-  trip = structuredClone(SAMPLE); save(); track('action', { userId, name: 'reset' }); render();
+  trip = structuredClone(SAMPLE);
+  trip.start = clampStartDate(trip.start, todayISO());
+  trip.end = clampEndDate(trip.start, trip.end);
+  save(); track('action', { userId, name: 'reset' }); render();
 };
 
 track('page_view', { userId, width: globalThis.innerWidth || 0 });
