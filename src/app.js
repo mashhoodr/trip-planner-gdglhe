@@ -1,11 +1,12 @@
 import {
-  dayCount, total, toUSD, sortStops, removeStop, addStop, addExpense, removeExpense, formatPKR, formatUSD,
+  dayCount, total, toUSD, sortStops, removeStop, addStop, addExpense, removeExpense, formatPKR, formatUSD, nextTheme,
 } from './trip.js';
 import { getRate } from './rates.js';
 import { getUserId } from './user.js';
 import { track } from './telemetry.js';
 
 const STORE = 'tp.trip.v2';
+const THEME_STORE = 'tp.theme';
 const SAMPLE = {
   name: 'Lahore → Hunza',
   start: '2026-12-26',
@@ -150,6 +151,36 @@ function showError(evt) {
 }
 window.addEventListener('error', showError);
 window.addEventListener('unhandledrejection', showError);
+
+const themeMeta = $('meta[name="color-scheme"]');
+const darkQuery = globalThis.matchMedia?.('(prefers-color-scheme: dark)');
+
+function readTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_STORE);
+    return (saved === 'light' || saved === 'dark') ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+function applyTheme(theme) {
+  if (themeMeta) themeMeta.content = theme ?? 'light dark';
+}
+
+$('#theme-toggle').onclick = () => {
+  const next = nextTheme(readTheme(), Boolean(darkQuery?.matches));
+  try {
+    if (next) localStorage.setItem(THEME_STORE, next);
+    else localStorage.removeItem(THEME_STORE);
+  } catch {}
+  applyTheme(next);
+  track('action', { userId, name: 'toggle_theme' });
+};
+
+window.addEventListener('storage', (e) => {
+  if (e.key === THEME_STORE) applyTheme(readTheme());
+});
 
 $('#user').textContent = userId;
 $('#reset').onclick = (e) => {

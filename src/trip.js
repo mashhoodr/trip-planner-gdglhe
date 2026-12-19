@@ -63,3 +63,11 @@ export function formatPKR(n) {
 export function formatUSD(n) {
   return '$' + n.toFixed(2);
 }
+
+/** Next stored theme override ('light' | 'dark' | null for system default). */
+export function nextTheme(stored, systemDark) {
+  const system = systemDark ? 'dark' : 'light';
+  const current = (stored === 'light' || stored === 'dark') ? stored : system;
+  const target = current === 'dark' ? 'light' : 'dark';
+  return target === system ? null : target;
+}

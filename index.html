@@ -9,6 +9,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=Google+Sans+Code&display=swap">
   <link rel="stylesheet" href="styles.css">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem('tp.theme');
+      if (saved === 'light' || saved === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
   <meta name="theme-color" content="#ffc30e">
   <script type="module" src="src/app.js"></script>
 </head>
@@ -16,7 +25,13 @@
   <div class="band">
     <header>
       <h1>Winter Trip Planner<span class="sparkle" aria-hidden="true"></span></h1>
-      <a class="report" href="https://github.com/mashhoodr/trip-planner-gdglhe/issues/new/choose" target="_blank" rel="noopener">Report a problem</a>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" id="theme-toggle">
+          <span class="theme-to-dark"><span aria-hidden="true">☾</span><span class="sr-only">Switch to dark theme</span></span>
+          <span class="theme-to-light"><span aria-hidden="true">☀</span><span class="sr-only">Switch to light theme</span></span>
+        </button>
+        <a class="report" href="https://github.com/mashhoodr/trip-planner-gdglhe/issues/new/choose" target="_blank" rel="noopener">Report a problem</a>
+      </div>
     </header>
   </div>
   <main id="app">
