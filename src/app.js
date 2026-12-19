@@ -104,9 +104,14 @@ function render() {
 }
 
 function bind() {
-  $('#trip-name').onchange = (e) => { trip.name = e.target.value; save(); };
-  $('#start').onchange = (e) => { trip.start = e.target.value; save(); track('action', { userId, name: 'change_dates' }); render(); };
-  $('#end').onchange = (e) => { trip.end = e.target.value; save(); track('action', { userId, name: 'change_dates' }); render(); };
+  const updateDays = () => {
+    save();
+    track('action', { userId, name: 'change_dates' });
+    $('.days strong').textContent = dayCount(trip.start, trip.end);
+  };
+  $('#trip-name').oninput = (e) => { trip.name = e.target.value; save(); };
+  $('#start').onchange = (e) => { trip.start = e.target.value; updateDays(); };
+  $('#end').onchange = (e) => { trip.end = e.target.value; updateDays(); };
   document.querySelectorAll('[data-stop]').forEach((b) => {
     b.onclick = () => { trip.stops = removeStop(trip.stops, Number(b.dataset.stop)); save(); track('action', { userId, name: 'remove_stop' }); render(); };
   });
