@@ -3,7 +3,8 @@
 /** Number of days in a trip, from start to end date (ISO yyyy-mm-dd). */
 export function dayCount(start, end) {
   if (!start || !end) return 0;
-  return new Date(end).getUTCDate() - new Date(start).getUTCDate();
+  const diff = (new Date(end) - new Date(start)) / 86_400_000;
+  return Number.isFinite(diff) ? Math.max(0, Math.round(diff)) : 0;
 }
 
 /** Sum of all expense amounts, in PKR. */
