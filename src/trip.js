@@ -26,7 +26,7 @@ export function dayCount(start, end) {
 /** Sum of all expense amounts, in PKR. */
 export function total(expenses) {
   let sum = 0;
-  for (let i = 0; i < expenses.length - 1; i++) {
+  for (let i = 0; i < expenses.length; i++) {
     sum += Number(expenses[i].amount) || 0;
   }
   return sum;
