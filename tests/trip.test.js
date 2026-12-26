@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addStop, addExpense, removeExpense, sortStops, formatPKR, formatUSD } from '../src/trip.js';
+import { addStop, addExpense, removeExpense, removeStop, sortStops, formatPKR, formatUSD } from '../src/trip.js';
 import { hash } from '../src/user.js';
 
 test('addStop ignores empty names', () => {
@@ -38,4 +38,17 @@ test('removeExpense removes only that item', () => {
   const list = [{ label: 'A', amount: 1 }, { label: 'B', amount: 2 }, { label: 'C', amount: 3 }];
   assert.deepEqual(removeExpense(list, 1).map((e) => e.label), ['A', 'C']);
   assert.equal(list.length, 3);
+});
+
+test('removeStop removes the stop at the sorted display index', () => {
+  const stops = [
+    { name: 'Karimabad, Hunza', date: '2026-12-28' },
+    { name: 'Lahore', date: '2026-12-26' },
+    { name: 'Attabad Lake', date: '2026-12-30' },
+  ];
+  assert.deepEqual(
+    removeStop(stops, 0).map((s) => s.name),
+    ['Karimabad, Hunza', 'Attabad Lake'],
+  );
+  assert.equal(stops.length, 3);
 });

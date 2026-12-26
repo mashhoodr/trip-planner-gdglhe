@@ -45,9 +45,7 @@ export function sortStops(stops) {
 
 /** Remove the stop at `index` as shown on screen. Returns a new array. */
 export function removeStop(stops, index) {
-  const next = [...stops];
-  next.splice(index, 1);
-  return next;
+  return sortStops(stops).filter((_, i) => i !== index);
 }
 
 /** Add a stop. Returns a new array. */
